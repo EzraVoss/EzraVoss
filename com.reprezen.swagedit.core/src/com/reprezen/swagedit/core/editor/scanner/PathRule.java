@@ -10,7 +10,6 @@
  *******************************************************************************/
 package com.reprezen.swagedit.core.editor.scanner;
 
-import org.dadacoalition.yedit.editor.scanner.KeyRule;
 import org.eclipse.jface.text.rules.IToken;
 
 /**
@@ -24,6 +23,6 @@ public class PathRule extends KeyRule {
 
     @Override
     protected String getKeyRegex() {
-        return "([\\w \\- _ + /] [\\w \\s \\. \\\\ \\- _ + / { }]*:)\\s.*";
+        return "([/] [\\w \\s \\. \\\\ \\- _ + / { }]*:)\\s.*";
     }
 }
