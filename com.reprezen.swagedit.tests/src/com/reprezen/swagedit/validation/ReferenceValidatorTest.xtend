@@ -1,8 +1,8 @@
 package com.reprezen.swagedit.validation
 
 import com.fasterxml.jackson.databind.JsonNode
-import com.reprezen.swagedit.core.validation.Messages
 import com.reprezen.swagedit.core.json.references.JsonReferenceValidator
+import com.reprezen.swagedit.core.validation.Messages
 import com.reprezen.swagedit.core.validation.SwaggerError
 import com.reprezen.swagedit.editor.SwaggerDocument
 import com.reprezen.swagedit.mocks.Mocks
@@ -23,7 +23,37 @@ class ReferenceValidatorTest {
 	}
 
 	@Test
-	def void shouldValidateReference_To_ValidDefinition() {
+	def void shouldValidateReference_To_ValidType() {
+		val content = '''
+			swagger: '2.0'
+			info:
+			  version: 0.0.0
+			  title: Simple API
+			paths:
+			  /foo/{bar}:
+			    get:
+			      parameters:
+			        - $ref: '#/parameters/Valid'
+			      responses:
+			        '200':
+			          description: OK
+			parameters:
+			  Valid:
+			    name: Valid
+			    in: query
+			    type: string
+		'''
+
+		document.set(content)
+		val baseURI = new URI(null, null, null)
+		val resolvedURI = new URI(null, null, "/definitions/Valid")
+		val errors = validator(#{resolvedURI -> document.asJson}).validate(baseURI, document)
+
+		assertEquals(0, errors.size())
+	}
+
+	@Test
+	def void shouldValidateReference_To_InvalidCorrect() {
 		val content = '''
 			swagger: '2.0'
 			info:
@@ -47,7 +77,10 @@ class ReferenceValidatorTest {
 		val resolvedURI = new URI(null, null, "/definitions/Valid")
 		val errors = validator(#{resolvedURI -> document.asJson}).validate(baseURI, document)
 
-		assertEquals(0, errors.size())
+		assertEquals(1, errors.size())		
+		assertTrue(errors.contains(
+			new SwaggerError(9, IMarker.SEVERITY_WARNING, Messages.error_invalid_reference_type)
+		))
 	}
 
 	@Test
@@ -183,7 +216,10 @@ class ReferenceValidatorTest {
 		val otherURI = URI.create("other.yaml")
 		val errors = validator(#{otherURI -> other.asJson}).validate(baseURI, document)
 
-		assertEquals(0, errors.size())
+		assertEquals(1, errors.size())
+		assertTrue(errors.contains(
+			new SwaggerError(9, IMarker.SEVERITY_WARNING, Messages.error_invalid_reference_type)
+		))
 	}
 
 	@Test
@@ -215,7 +251,40 @@ class ReferenceValidatorTest {
 	}
 
 	@Test
-	def void shouldValidateReference_To_ExternalFileFragment() {
+	def void shouldValidateReference_To_ExternalFileWithValidType() {
+		val other = '''
+			parameters:
+			  foo:
+			    name: foo
+			    in: query
+			    type: string
+		'''
+
+		val content = '''
+			swagger: '2.0'
+			info:
+			  version: 0.0.0
+			  title: Simple API
+			paths:
+			  /foo/{bar}:
+			    get:
+			      parameters:
+			        - $ref: 'other.yaml#/parameters/foo'
+			      responses:
+			        '200':
+			          description: OK
+		'''
+
+		document.set(content)
+		val baseURI = new URI(null, null, null)
+		val otherURI = URI.create("other.yaml#/parameters/foo")
+		val errors = validator(#{otherURI -> other.asJson}).validate(baseURI, document)
+
+		assertEquals(0, errors.size())
+	}
+
+	@Test
+	def void shouldValidateReference_To_ExternalFileFragmentWithInvalidType() {
 		val other = '''
 			swagger: '2.0'
 			info:
@@ -243,7 +312,10 @@ class ReferenceValidatorTest {
 		val otherURI = URI.create("other.yaml#/info/version")
 		val errors = validator(#{otherURI -> other.asJson}).validate(baseURI, document)
 
-		assertEquals(0, errors.size())
+		assertEquals(1, errors.size())
+		assertTrue(errors.contains(
+			new SwaggerError(9, IMarker.SEVERITY_WARNING, Messages.error_invalid_reference_type)
+		))
 	}
 
 	@Test
