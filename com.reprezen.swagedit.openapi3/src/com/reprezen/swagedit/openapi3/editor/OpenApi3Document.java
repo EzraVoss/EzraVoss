@@ -11,12 +11,12 @@
 package com.reprezen.swagedit.openapi3.editor;
 
 import com.reprezen.swagedit.core.editor.JsonDocument;
-import com.reprezen.swagedit.openapi3.schema.OpenApi3Schema;
+import com.reprezen.swagedit.openapi3.Activator;
 
 public class OpenApi3Document extends JsonDocument {
 
 	public OpenApi3Document() {
-		super(io.swagger.util.Yaml.mapper(), new OpenApi3Schema());
+		super(io.swagger.util.Yaml.mapper(), Activator.getDefault().getSchema());
 	}
 
 }
