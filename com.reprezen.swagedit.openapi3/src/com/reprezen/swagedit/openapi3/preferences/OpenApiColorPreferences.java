@@ -22,6 +22,7 @@ import com.reprezen.swagedit.openapi3.Activator;
 public class OpenApiColorPreferences extends ColorPreferences {
 
     public OpenApiColorPreferences() {
+        super();
         setPreferenceStore(Activator.getDefault().getPreferenceStore());
         setDescription("Swagger Color Preferences for syntax highlighting");
     }
